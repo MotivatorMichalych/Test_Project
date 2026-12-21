@@ -13,6 +13,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTaskComplete, FGuid, TaskID);
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(InteractChannel)
+UE_DECLARE_GAMEPLAY_TAG_EXTERN(KillChannel)
 /**
  * 
  */
@@ -33,6 +34,9 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	TArray<FInteractTaskData> InteractTasksDataArray;
 	
 	UPROPERTY()
+	TArray<FKillTaskData> KillTasksDataArray;
+	
+	UPROPERTY()
 	APawn* PlayerPawnRef;
 	
 	UPROPERTY()
@@ -50,6 +54,12 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	UFUNCTION(BlueprintCallable)
 	FGuid AddInteractTask(FInteractTaskData TaskData);
 	
+	UFUNCTION(BlueprintCallable)
+	FGuid AddKillTask(FKillTaskData TaskData);
+	
 	UFUNCTION()
 	void OnInteract(FGameplayTag Channel, const FInteractPayload& Payload);
+	
+	UFUNCTION()
+	void OnKill(FGameplayTag Channel, const FKillPayload& Payload);
 };

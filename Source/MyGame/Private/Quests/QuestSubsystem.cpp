@@ -6,6 +6,7 @@
 
 
 UE_DEFINE_GAMEPLAY_TAG(InteractChannel, "Channel.Interact")
+UE_DEFINE_GAMEPLAY_TAG(KillChannel, "Channel.Kill")
 
 
 void UQuestSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -60,6 +61,7 @@ void UQuestSubsystem::Tick(float DeltaTime)
 		MessageSubsystem = &UGameplayMessageSubsystem::Get(this);
 		
 		MessageSubsystem->RegisterListener(InteractChannel, this, &UQuestSubsystem::OnInteract);
+		MessageSubsystem->RegisterListener(KillChannel, this, &UQuestSubsystem::OnKill);
 	}
 }
 
@@ -89,6 +91,16 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 			return;
 		}
 	}
+	for (int i = 0; i < KillTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = KillTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID) {
+			KillTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
 }
 
 
@@ -114,6 +126,17 @@ FGuid UQuestSubsystem::AddInteractTask(FInteractTaskData TaskData)
 }
 
 
+FGuid UQuestSubsystem::AddKillTask(FKillTaskData TaskData)
+{
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	KillTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
 // check for completion of an interact task
 void UQuestSubsystem::OnInteract(FGameplayTag Channel, const FInteractPayload& Payload)
 {
@@ -121,6 +144,28 @@ void UQuestSubsystem::OnInteract(FGameplayTag Channel, const FInteractPayload& P
 	
 	auto InteractTasksBackup = InteractTasksDataArray;
 	for (auto CurrentTaskData : InteractTasksBackup)
+	{
+		for (auto CurrentTargetTag : CurrentTaskData.TargetTags)
+		{
+			for (auto InTargetTag : TargetTags)
+			{
+				if (CurrentTargetTag == InTargetTag)
+				{
+					CompleteTask(CurrentTaskData.TaskID);
+					return;
+				}
+			}
+		}
+	}
+}
+
+
+void UQuestSubsystem::OnKill(FGameplayTag Channel, const FKillPayload& Payload)
+{
+	auto TargetTags = Payload.Tags;
+	
+	auto KillTasksBackup = KillTasksDataArray;
+	for (auto CurrentTaskData : KillTasksBackup)
 	{
 		for (auto CurrentTargetTag : CurrentTaskData.TargetTags)
 		{
