@@ -7,6 +7,7 @@
 
 UE_DEFINE_GAMEPLAY_TAG(InteractChannel, "Channel.Interact")
 UE_DEFINE_GAMEPLAY_TAG(KillChannel, "Channel.Kill")
+UE_DEFINE_GAMEPLAY_TAG(GetItemChannel, "Channel.GetItem")
 
 
 void UQuestSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -62,6 +63,7 @@ void UQuestSubsystem::Tick(float DeltaTime)
 		
 		MessageSubsystem->RegisterListener(InteractChannel, this, &UQuestSubsystem::OnInteract);
 		MessageSubsystem->RegisterListener(KillChannel, this, &UQuestSubsystem::OnKill);
+		MessageSubsystem->RegisterListener(GetItemChannel, this, &UQuestSubsystem::OnGetItem);
 	}
 }
 
@@ -101,6 +103,17 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 			return;
 		}
 	}
+	for (int i = 0; i < GetItemsTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = GetItemsTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			GetItemsTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
 }
 
 
@@ -132,6 +145,17 @@ FGuid UQuestSubsystem::AddKillTask(FKillTaskData TaskData)
 	TaskData.TaskID = TaskID;
 	
 	KillTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
+FGuid UQuestSubsystem::AddGetItemTask(FGetItemTaskData TaskData)
+{
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	GetItemsTasksDataArray.Add(TaskData);
 	
 	return TaskID;
 }
@@ -177,6 +201,22 @@ void UQuestSubsystem::OnKill(FGameplayTag Channel, const FKillPayload& Payload)
 					return;
 				}
 			}
+		}
+	}
+}
+
+
+void UQuestSubsystem::OnGetItem(FGameplayTag Channel, const FGetItemPayload& Payload)
+{
+	auto TargetID = Payload.ItemID;
+	
+	auto GetItemTasksBackup = GetItemsTasksDataArray;
+	for (auto CurrentTaskData : GetItemTasksBackup)
+	{
+		if (TargetID == CurrentTaskData.ItemID)
+		{
+			CompleteTask(CurrentTaskData.TaskID);
+			return;
 		}
 	}
 }

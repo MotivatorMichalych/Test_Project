@@ -65,3 +65,26 @@ struct FKillPayload
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FName> Tags;
 };
+
+
+USTRUCT(BlueprintType)
+struct FGetItemTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString ItemID;
+};
+
+
+USTRUCT(BlueprintType)
+struct FGetItemPayload
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString ItemID;
+};
