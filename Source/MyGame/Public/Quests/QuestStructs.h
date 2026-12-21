@@ -1,0 +1,44 @@
+#pragma once
+
+
+#include "CoreMinimal.h"
+#include "QuestStructs.generated.h"
+
+
+USTRUCT(BlueprintType)
+struct FReachTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSoftObjectPtr<AActor> TargetActorSoftRef;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int TargetProximity;
+};
+
+
+USTRUCT(BlueprintType)
+struct FInteractTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<FName> TargetTags;
+};
+
+
+USTRUCT(BlueprintType)
+struct FInteractPayload
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<FName> Tags;
+};

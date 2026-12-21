@@ -2,6 +2,94 @@
 
 
 #include "Quests/QuestSubsystem.h"
+#include "Kismet/GameplayStatics.h"
+
+
+UE_DEFINE_GAMEPLAY_TAG(InteractChannel, "Channel.Interact")
+
+
+void UQuestSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+}
+
+
+void UQuestSubsystem::Deinitialize()
+{
+	Super::Deinitialize();
+}
+
+
+TStatId UQuestSubsystem::GetStatId() const
+{
+	return TStatId();
+}
+
+
+void UQuestSubsystem::Tick(float DeltaTime)
+{
+	if (!PlayerPawnRef)
+	{
+		PlayerPawnRef = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	}
+	
+	// process active reach tasks and check completion
+	if (PlayerPawnRef)
+	{
+		auto ReachTasksBackup = ReachTasksDataArray;
+		for (auto ReachTaskData : ReachTasksBackup)
+		{
+			if (ReachTaskData.TargetActorSoftRef.IsPending()) { continue; }
+			
+			AActor* TargetRef = ReachTaskData.TargetActorSoftRef.Get();
+			
+			FVector PlayerLocation = PlayerPawnRef->GetActorLocation();
+			FVector TargetLocation = TargetRef->GetActorLocation();
+			float Distance = (PlayerLocation - TargetLocation).Length();
+			
+			if (Distance <= ReachTaskData.TargetProximity)
+			{
+				CompleteTask(ReachTaskData.TaskID);
+			}
+		}
+	}
+	
+	// get a ref and register listeners to Gameplay Messaging System
+	if (!MessageSubsystem)
+	{
+		MessageSubsystem = &UGameplayMessageSubsystem::Get(this);
+		
+		MessageSubsystem->RegisterListener(InteractChannel, this, &UQuestSubsystem::OnInteract);
+	}
+}
+
+
+void UQuestSubsystem::CompleteTask(FGuid TaskID)
+{
+	UE_LOG(LogTemp, Log, TEXT("Reach num: %d, Interact num: %d"), ReachTasksDataArray.Num(), InteractTasksDataArray.Num())
+	for (int i = 0; i < ReachTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = ReachTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			ReachTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
+	for (int i = 0; i < InteractTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = InteractTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			InteractTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
+}
 
 
 FGuid UQuestSubsystem::AddReachTask(FReachTaskData TaskData)
@@ -14,16 +102,36 @@ FGuid UQuestSubsystem::AddReachTask(FReachTaskData TaskData)
 	return TaskID;
 }
 
-void UQuestSubsystem::CompleteReachTask(FGuid TaskID)
+
+FGuid UQuestSubsystem::AddInteractTask(FInteractTaskData TaskData)
 {
-	for (int i = 0; i <= ReachTasksDataArray.Num(); i++)
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	InteractTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
+// check for completion of an interact task
+void UQuestSubsystem::OnInteract(FGameplayTag Channel, const FInteractPayload& Payload)
+{
+	auto TargetTags = Payload.Tags;
+	
+	auto InteractTasksBackup = InteractTasksDataArray;
+	for (auto CurrentTaskData : InteractTasksBackup)
 	{
-		auto CurrentTask = ReachTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
+		for (auto CurrentTargetTag : CurrentTaskData.TargetTags)
 		{
-			ReachTasksDataArray.RemoveAt(i);
-			break;
+			for (auto InTargetTag : TargetTags)
+			{
+				if (CurrentTargetTag == InTargetTag)
+				{
+					CompleteTask(CurrentTaskData.TaskID);
+					return;
+				}
+			}
 		}
 	}
 }
