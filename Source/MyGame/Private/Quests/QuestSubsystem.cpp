@@ -65,6 +65,35 @@ void UQuestSubsystem::Tick(float DeltaTime)
 		MessageSubsystem->RegisterListener(KillChannel, this, &UQuestSubsystem::OnKill);
 		MessageSubsystem->RegisterListener(GetItemChannel, this, &UQuestSubsystem::OnGetItem);
 	}
+	
+	// DEBUG output active tasks
+	if (GEngine)
+	{
+		for (auto ReachTaskData : ReachTasksDataArray)
+		{
+			if (ReachTaskData.TargetActorSoftRef.IsPending()) { continue; }
+			
+			AActor* TargetRef = ReachTaskData.TargetActorSoftRef.Get();
+			
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Reach " + AActor::GetDebugName(TargetRef));
+		}
+		for (auto InteractTaskData : InteractTasksDataArray)
+		{
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Interact " + InteractTaskData.TargetTags[0].ToString());
+		}
+		for (auto KillTaskData : KillTasksDataArray)
+		{
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Kill " + KillTaskData.TargetTags[0].ToString());
+		}
+		for (auto GetItemTaskData : GetItemsTasksDataArray)
+		{
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Get item " + GetItemTaskData.ItemID);
+		}
+	}
 }
 
 
