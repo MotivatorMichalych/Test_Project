@@ -93,6 +93,11 @@ void UQuestSubsystem::Tick(float DeltaTime)
 			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
 				"Get item " + GetItemTaskData.ItemID);
 		}
+		for (auto SurviveTaskData : SurviveTasksDataArray)
+		{
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Survive");
+		}
 	}
 }
 
@@ -143,6 +148,17 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 			return;
 		}
 	}
+	for (int i = 0; i < SurviveTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = SurviveTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			SurviveTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
 }
 
 
@@ -185,6 +201,17 @@ FGuid UQuestSubsystem::AddGetItemTask(FGetItemTaskData TaskData)
 	TaskData.TaskID = TaskID;
 	
 	GetItemsTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
+FGuid UQuestSubsystem::AddSurviveTask(FSurviveTaskData TaskData)
+{
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	SurviveTasksDataArray.Add(TaskData);
 	
 	return TaskID;
 }

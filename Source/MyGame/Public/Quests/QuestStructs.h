@@ -64,6 +64,9 @@ struct FKillPayload
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FName> Tags;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	AActor* KilledActorRef;
 };
 
 
@@ -87,4 +90,14 @@ struct FGetItemPayload
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemID;
+};
+
+
+USTRUCT(BlueprintType)
+struct FSurviveTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
 };
