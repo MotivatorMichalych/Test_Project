@@ -10,4 +10,7 @@ Binaries
 *.xcodeproj
 *.xcworkspace
 *.log
-opencode.json
+.idea
+.vsconfig
+*.slnx
+global.json
