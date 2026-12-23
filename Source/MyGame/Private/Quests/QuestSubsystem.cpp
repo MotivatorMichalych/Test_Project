@@ -37,21 +37,22 @@ void UQuestSubsystem::Tick(float DeltaTime)
 	
 	// process active reach tasks and check completion
 	if (PlayerPawnRef)
-	{
-		auto ReachTasksBackup = ReachTasksDataArray;
-		for (auto ReachTaskData : ReachTasksBackup)
+	{		
+		auto TasksBackup = TasksDataArray;
+		for (auto TaskData: TasksBackup)
 		{
-			if (ReachTaskData.TargetActorSoftRef.IsPending()) { continue; }
+			if (TaskData.TaskType != ETaskType::Reach) continue;
+			if (TaskData.Reach_TargetActorSoftRef.IsPending()) continue;
 			
-			AActor* TargetRef = ReachTaskData.TargetActorSoftRef.Get();
+			AActor* TargetRef = TaskData.Reach_TargetActorSoftRef.Get();
 			
 			FVector PlayerLocation = PlayerPawnRef->GetActorLocation();
 			FVector TargetLocation = TargetRef->GetActorLocation();
 			float Distance = (PlayerLocation - TargetLocation).Length();
 			
-			if (Distance <= ReachTaskData.TargetProximity)
+			if (Distance <= TaskData.Reach_TargetProximity)
 			{
-				CompleteTask(ReachTaskData.TaskID);
+				CompleteTask(TaskData.TaskID);
 			}
 		}
 	}
@@ -69,49 +70,63 @@ void UQuestSubsystem::Tick(float DeltaTime)
 	// DEBUG output active tasks
 	if (GEngine)
 	{
-		for (auto ReachTaskData : ReachTasksDataArray)
+		for (auto TaskData : TasksDataArray)
 		{
-			if (ReachTaskData.TargetActorSoftRef.IsPending()) { continue; }
+			switch (TaskData.TaskType) {
+			case ETaskType::Reach:
+				{
+					if (TaskData.Reach_TargetActorSoftRef.IsPending()) { continue; }
 			
-			AActor* TargetRef = ReachTaskData.TargetActorSoftRef.Get();
+					AActor* TargetRef = TaskData.Reach_TargetActorSoftRef.Get();
 			
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Reach " + AActor::GetDebugName(TargetRef));
-		}
-		for (auto InteractTaskData : InteractTasksDataArray)
-		{
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Interact " + InteractTaskData.TargetTags[0].ToString());
-		}
-		for (auto KillTaskData : KillTasksDataArray)
-		{
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Kill " + KillTaskData.TargetTags[0].ToString());
-		}
-		for (auto GetItemTaskData : GetItemsTasksDataArray)
-		{
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Get item " + GetItemTaskData.ItemID);
-		}
-		for (auto SurviveTaskData : SurviveTasksDataArray)
-		{
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Survive");
-		}
-		for (auto FollowTaskData : FollowTasksDataArray)
-		{
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Follow " + AActor::GetDebugName(FollowTaskData.EscortNPCRef)
-				+ " to " + AActor::GetDebugName(FollowTaskData.TargetLocationActorRef));
-		}
-		for (auto TalkTaskData : TalkTasksDataArray)
-		{
-			if (TalkTaskData.TargetNPCSoftRef.IsPending()) { continue; }
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+					"Reach " + AActor::GetDebugName(TargetRef));
+				}
+				break;
+			case ETaskType::Interact:
+				{
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				   "Interact " + TaskData.Interact_TargetTags[0].ToString());
+					break;
+				}
+			case ETaskType::Kill:
+				{
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				   "Kill " + TaskData.Kill_TargetTags[0].ToString());
+					break;
+				}
+			case ETaskType::GetItem:
+				{
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				   "Get item " + TaskData.GetItem_ItemID);
+					break;
+				}
+			case ETaskType::Survive:
+				{
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				   "Survive");
+					break;
+				}
+			case ETaskType::Follow:
+				{
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				   "Follow " + AActor::GetDebugName(TaskData.Follow_EscortNPCRef)
+				   + " to " + AActor::GetDebugName(TaskData.Follow_TargetLocationActorRef));
+					break;
+				}
+			case ETaskType::Talk:
+				{
+					if (TaskData.Talk_TargetNPCSoftRef.IsPending()) { continue; }
 			
-			AActor* TargetRef = TalkTaskData.TargetNPCSoftRef.Get();
+					AActor* TargetRef = TaskData.Talk_TargetNPCSoftRef.Get();
 			
-			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
-				"Talk to " + AActor::GetDebugName(TargetRef));
+					GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+						"Talk to " + AActor::GetDebugName(TargetRef));
+					break;
+				}
+			default:
+				break;
+			}
 		}
 	}
 }
@@ -119,79 +134,13 @@ void UQuestSubsystem::Tick(float DeltaTime)
 
 void UQuestSubsystem::CompleteTask(FGuid TaskID)
 {
-	UE_LOG(LogTemp, Log, TEXT("Reach num: %d, Interact num: %d"), ReachTasksDataArray.Num(), InteractTasksDataArray.Num())
-	for (int i = 0; i < ReachTasksDataArray.Num(); i++)
+	for (int i = 0; i < TasksDataArray.Num(); i++)
 	{
-		auto CurrentTask = ReachTasksDataArray[i];
+		auto CurrentTask = TasksDataArray[i];
 		
 		if (CurrentTask.TaskID == TaskID)
 		{
-			ReachTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < InteractTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = InteractTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
-		{
-			InteractTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < KillTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = KillTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID) {
-			KillTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < GetItemsTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = GetItemsTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
-		{
-			GetItemsTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < SurviveTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = SurviveTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
-		{
-			SurviveTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < FollowTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = FollowTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
-		{
-			FollowTasksDataArray.RemoveAt(i);
-			TaskComplete.Broadcast(TaskID);
-			return;
-		}
-	}
-	for (int i = 0; i < TalkTasksDataArray.Num(); i++)
-	{
-		auto CurrentTask = TalkTasksDataArray[i];
-		
-		if (CurrentTask.TaskID == TaskID)
-		{
-			TalkTasksDataArray.RemoveAt(i);
+			TasksDataArray.RemoveAt(i);
 			TaskComplete.Broadcast(TaskID);
 			return;
 		}
@@ -199,78 +148,12 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 }
 
 
-FGuid UQuestSubsystem::AddReachTask(FReachTaskData TaskData)
+FGuid UQuestSubsystem::AddTask(FTaskData TaskData)
 {
 	FGuid TaskID = FGuid::NewGuid();
 	TaskData.TaskID = TaskID;
 	
-	ReachTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddInteractTask(FInteractTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	InteractTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddKillTask(FKillTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	KillTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddGetItemTask(FGetItemTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	GetItemsTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddSurviveTask(FSurviveTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	SurviveTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddFollowTask(FFollowTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	FollowTasksDataArray.Add(TaskData);
-	
-	return TaskID;
-}
-
-
-FGuid UQuestSubsystem::AddTalkTask(FTalkTaskData TaskData)
-{
-	FGuid TaskID = FGuid::NewGuid();
-	TaskData.TaskID = TaskID;
-	
-	TalkTasksDataArray.Add(TaskData);
+	TasksDataArray.Add(TaskData);
 	
 	return TaskID;
 }
@@ -281,10 +164,12 @@ void UQuestSubsystem::OnInteract(FGameplayTag Channel, const FInteractPayload& P
 {
 	auto TargetTags = Payload.Tags;
 	
-	auto InteractTasksBackup = InteractTasksDataArray;
-	for (auto CurrentTaskData : InteractTasksBackup)
+	auto TasksBackup = TasksDataArray;
+	for (auto CurrentTaskData : TasksBackup)
 	{
-		for (auto CurrentTargetTag : CurrentTaskData.TargetTags)
+		if (CurrentTaskData.TaskType != ETaskType::Interact) continue;
+		
+		for (auto CurrentTargetTag : CurrentTaskData.Interact_TargetTags)
 		{
 			for (auto InTargetTag : TargetTags)
 			{
@@ -303,10 +188,12 @@ void UQuestSubsystem::OnKill(FGameplayTag Channel, const FKillPayload& Payload)
 {
 	auto TargetTags = Payload.Tags;
 	
-	auto KillTasksBackup = KillTasksDataArray;
-	for (auto CurrentTaskData : KillTasksBackup)
+	auto TasksBackup = TasksDataArray;
+	for (auto CurrentTaskData : TasksBackup)
 	{
-		for (auto CurrentTargetTag : CurrentTaskData.TargetTags)
+		if (CurrentTaskData.TaskType != ETaskType::Kill) continue;
+		
+		for (auto CurrentTargetTag : CurrentTaskData.Kill_TargetTags)
 		{
 			for (auto InTargetTag : TargetTags)
 			{
@@ -325,10 +212,12 @@ void UQuestSubsystem::OnGetItem(FGameplayTag Channel, const FGetItemPayload& Pay
 {
 	auto TargetID = Payload.ItemID;
 	
-	auto GetItemTasksBackup = GetItemsTasksDataArray;
-	for (auto CurrentTaskData : GetItemTasksBackup)
+	auto TasksBackup = TasksDataArray;
+	for (auto CurrentTaskData : TasksBackup)
 	{
-		if (TargetID == CurrentTaskData.ItemID)
+		if (CurrentTaskData.TaskType != ETaskType::GetItem) continue;
+		
+		if (TargetID == CurrentTaskData.GetItem_ItemID)
 		{
 			CompleteTask(CurrentTaskData.TaskID);
 			return;

@@ -2,11 +2,13 @@
 
 
 #include "CoreMinimal.h"
+#include "QuestEnums.h"
 #include "QuestStructs.generated.h"
 
 
+
 USTRUCT(BlueprintType)
-struct FReachTaskData
+struct FTaskData
 {
 	GENERATED_BODY()
 	
@@ -14,23 +16,43 @@ struct FReachTaskData
 	FGuid TaskID;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TSoftObjectPtr<AActor> TargetActorSoftRef;
+	ETaskType TaskType;
+	
+	// reach task data
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int TargetProximity;
-};
-
-
-USTRUCT(BlueprintType)
-struct FInteractTaskData
-{
-	GENERATED_BODY()
+	TSoftObjectPtr<AActor> Reach_TargetActorSoftRef;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
+	int Reach_TargetProximity;
+	
+	// interact task data
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TArray<FName> TargetTags;
+	TArray<FName> Interact_TargetTags;
+	
+	// kill task data
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<FName> Kill_TargetTags;
+	
+	// get item task data
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString GetItem_ItemID;
+	
+	// follow task data
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	AActor* Follow_EscortNPCRef;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	AActor* Follow_TargetLocationActorRef;
+	
+	// talk task data
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSoftObjectPtr<AActor> Talk_TargetNPCSoftRef;
 };
 
 
@@ -41,19 +63,6 @@ struct FInteractPayload
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FName> Tags;
-};
-
-
-USTRUCT(BlueprintType)
-struct FKillTaskData
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TArray<FName> TargetTags;
 };
 
 
@@ -71,62 +80,10 @@ struct FKillPayload
 
 
 USTRUCT(BlueprintType)
-struct FGetItemTaskData
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FString ItemID;
-};
-
-
-USTRUCT(BlueprintType)
 struct FGetItemPayload
 {
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemID;
-};
-
-
-USTRUCT(BlueprintType)
-struct FSurviveTaskData
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
-};
-
-
-USTRUCT(BlueprintType)
-struct FFollowTaskData
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	AActor* EscortNPCRef;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	AActor* TargetLocationActorRef;
-};
-
-
-USTRUCT(BlueprintType)
-struct FTalkTaskData
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FGuid TaskID;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TSoftObjectPtr<AActor> TargetNPCSoftRef;
 };

@@ -29,25 +29,7 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	virtual TStatId GetStatId() const override;
 	
 	UPROPERTY()
-	TArray<FReachTaskData> ReachTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FInteractTaskData> InteractTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FKillTaskData> KillTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FGetItemTaskData> GetItemsTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FSurviveTaskData> SurviveTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FFollowTaskData> FollowTasksDataArray;
-	
-	UPROPERTY()
-	TArray<FTalkTaskData> TalkTasksDataArray;
+	TArray<FTaskData> TasksDataArray;
 	
 	UPROPERTY()
 	APawn* PlayerPawnRef;
@@ -62,25 +44,7 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	void CompleteTask(FGuid TaskID);
 	
 	UFUNCTION(BlueprintCallable)
-	FGuid AddReachTask(FReachTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddInteractTask(FInteractTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddKillTask(FKillTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddGetItemTask(FGetItemTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddSurviveTask(FSurviveTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddFollowTask(FFollowTaskData TaskData);
-	
-	UFUNCTION(BlueprintCallable)
-	FGuid AddTalkTask(FTalkTaskData TaskData);
+	FGuid AddTask(FTaskData TaskData);
 	
 	UFUNCTION()
 	void OnInteract(FGameplayTag Channel, const FInteractPayload& Payload);
