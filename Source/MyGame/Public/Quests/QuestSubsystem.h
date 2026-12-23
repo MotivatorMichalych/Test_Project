@@ -44,6 +44,9 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	TArray<FSurviveTaskData> SurviveTasksDataArray;
 	
 	UPROPERTY()
+	TArray<FFollowTaskData> FollowTasksDataArray;
+	
+	UPROPERTY()
 	APawn* PlayerPawnRef;
 	
 	UPROPERTY()
@@ -69,6 +72,9 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	
 	UFUNCTION(BlueprintCallable)
 	FGuid AddSurviveTask(FSurviveTaskData TaskData);
+	
+	UFUNCTION(BlueprintCallable)
+	FGuid AddFollowTask(FFollowTaskData TaskData);
 	
 	UFUNCTION()
 	void OnInteract(FGameplayTag Channel, const FInteractPayload& Payload);

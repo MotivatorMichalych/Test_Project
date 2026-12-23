@@ -98,6 +98,12 @@ void UQuestSubsystem::Tick(float DeltaTime)
 			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
 				"Survive");
 		}
+		for (auto FollowTaskData : FollowTasksDataArray)
+		{
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Follow " + AActor::GetDebugName(FollowTaskData.EscortNPCRef)
+				+ " to " + AActor::GetDebugName(FollowTaskData.TargetLocationActorRef));
+		}
 	}
 }
 
@@ -159,6 +165,17 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 			return;
 		}
 	}
+	for (int i = 0; i < FollowTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = FollowTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			FollowTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
 }
 
 
@@ -212,6 +229,17 @@ FGuid UQuestSubsystem::AddSurviveTask(FSurviveTaskData TaskData)
 	TaskData.TaskID = TaskID;
 	
 	SurviveTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
+FGuid UQuestSubsystem::AddFollowTask(FFollowTaskData TaskData)
+{
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	FollowTasksDataArray.Add(TaskData);
 	
 	return TaskID;
 }

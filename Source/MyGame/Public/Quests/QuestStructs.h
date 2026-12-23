@@ -101,3 +101,19 @@ struct FSurviveTaskData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FGuid TaskID;
 };
+
+
+USTRUCT(BlueprintType)
+struct FFollowTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	AActor* EscortNPCRef;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	AActor* TargetLocationActorRef;
+};
