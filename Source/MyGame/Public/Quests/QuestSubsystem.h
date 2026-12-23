@@ -47,6 +47,9 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	TArray<FFollowTaskData> FollowTasksDataArray;
 	
 	UPROPERTY()
+	TArray<FTalkTaskData> TalkTasksDataArray;
+	
+	UPROPERTY()
 	APawn* PlayerPawnRef;
 	
 	UPROPERTY()
@@ -75,6 +78,9 @@ class MYGAME_API UQuestSubsystem : public UTickableWorldSubsystem
 	
 	UFUNCTION(BlueprintCallable)
 	FGuid AddFollowTask(FFollowTaskData TaskData);
+	
+	UFUNCTION(BlueprintCallable)
+	FGuid AddTalkTask(FTalkTaskData TaskData);
 	
 	UFUNCTION()
 	void OnInteract(FGameplayTag Channel, const FInteractPayload& Payload);

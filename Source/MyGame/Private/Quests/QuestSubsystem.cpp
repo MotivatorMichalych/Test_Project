@@ -104,6 +104,15 @@ void UQuestSubsystem::Tick(float DeltaTime)
 				"Follow " + AActor::GetDebugName(FollowTaskData.EscortNPCRef)
 				+ " to " + AActor::GetDebugName(FollowTaskData.TargetLocationActorRef));
 		}
+		for (auto TalkTaskData : TalkTasksDataArray)
+		{
+			if (TalkTaskData.TargetNPCSoftRef.IsPending()) { continue; }
+			
+			AActor* TargetRef = TalkTaskData.TargetNPCSoftRef.Get();
+			
+			GEngine->AddOnScreenDebugMessage(INDEX_NONE, 0, FColor::Yellow,
+				"Talk to " + AActor::GetDebugName(TargetRef));
+		}
 	}
 }
 
@@ -176,6 +185,17 @@ void UQuestSubsystem::CompleteTask(FGuid TaskID)
 			return;
 		}
 	}
+	for (int i = 0; i < TalkTasksDataArray.Num(); i++)
+	{
+		auto CurrentTask = TalkTasksDataArray[i];
+		
+		if (CurrentTask.TaskID == TaskID)
+		{
+			TalkTasksDataArray.RemoveAt(i);
+			TaskComplete.Broadcast(TaskID);
+			return;
+		}
+	}
 }
 
 
@@ -240,6 +260,17 @@ FGuid UQuestSubsystem::AddFollowTask(FFollowTaskData TaskData)
 	TaskData.TaskID = TaskID;
 	
 	FollowTasksDataArray.Add(TaskData);
+	
+	return TaskID;
+}
+
+
+FGuid UQuestSubsystem::AddTalkTask(FTalkTaskData TaskData)
+{
+	FGuid TaskID = FGuid::NewGuid();
+	TaskData.TaskID = TaskID;
+	
+	TalkTasksDataArray.Add(TaskData);
 	
 	return TaskID;
 }

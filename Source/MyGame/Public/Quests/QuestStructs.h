@@ -117,3 +117,16 @@ struct FFollowTaskData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	AActor* TargetLocationActorRef;
 };
+
+
+USTRUCT(BlueprintType)
+struct FTalkTaskData
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGuid TaskID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSoftObjectPtr<AActor> TargetNPCSoftRef;
+};
