@@ -4,6 +4,8 @@
 #include "Quests/QuestSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 
+// #define DEBUG_OUT
+
 
 UE_DEFINE_GAMEPLAY_TAG(InteractChannel, "Channel.Interact")
 UE_DEFINE_GAMEPLAY_TAG(KillChannel, "Channel.Kill")
@@ -13,6 +15,9 @@ UE_DEFINE_GAMEPLAY_TAG(GetItemChannel, "Channel.GetItem")
 void UQuestSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	
+	QuestsDataTable = Cast<UDataTable>(StaticLoadObject(UDataTable::StaticClass(), nullptr, 
+		TEXT("/Game/_Project/QuestData/DataTables/DT_QuestsData.DT_QuestsData")));
 }
 
 
@@ -66,7 +71,17 @@ void UQuestSubsystem::Tick(float DeltaTime)
 		MessageSubsystem->RegisterListener(KillChannel, this, &UQuestSubsystem::OnKill);
 		MessageSubsystem->RegisterListener(GetItemChannel, this, &UQuestSubsystem::OnGetItem);
 	}
+	// get a ref to flow subsystem
+	if (!FlowSubsystem)
+	{		
+		UWorld* World = GEngine->GetWorldFromContextObject(this, EGetWorldErrorMode::Assert);
+		check(World);
+		UFlowSubsystem* Subsystem = UGameInstance::GetSubsystem<UFlowSubsystem>(World->GetGameInstance());
+		check(Subsystem);
+		FlowSubsystem = Subsystem;
+	}
 	
+#ifdef DEBUG_OUT
 	// DEBUG output active tasks
 	if (GEngine)
 	{
@@ -129,6 +144,7 @@ void UQuestSubsystem::Tick(float DeltaTime)
 			}
 		}
 	}
+#endif
 }
 
 
@@ -154,6 +170,8 @@ FGuid UQuestSubsystem::AddTask(FTaskData TaskData)
 	TaskData.TaskID = TaskID;
 	
 	TasksDataArray.Add(TaskData);
+	
+	TaskAdded.Broadcast();
 	
 	return TaskID;
 }
@@ -223,4 +241,109 @@ void UQuestSubsystem::OnGetItem(FGameplayTag Channel, const FGetItemPayload& Pay
 			return;
 		}
 	}
+}
+
+
+void UQuestSubsystem::AddQuest(FName QuestID)
+{
+	QuestIDsInProgress.Add(QuestID);
+	
+	FQuestData NewQuestData = GetQuestData(QuestID);
+	
+	NewQuestData.FlowAsset->QuestID = QuestID;
+	
+	FlowSubsystem->StartRootFlow(
+		this, NewQuestData.FlowAsset, nullptr, false);
+	
+	QuestAdded.Broadcast();
+}
+
+
+FQuestData UQuestSubsystem::GetQuestData(FName QuestID)
+{	
+	// get new active quest data
+	FQuestData QuestData = *QuestsDataTable->FindRow<FQuestData>(
+		QuestID, TEXT("quest row not found"));
+	
+	return QuestData;
+}
+
+
+TArray<FQuestData> UQuestSubsystem::GetInProgressQuests()
+{
+	TArray<FQuestData> InProgressQuests;
+	
+	for (auto QuestID : QuestIDsInProgress)
+	{
+		InProgressQuests.Add(GetQuestData(QuestID));
+	}
+	
+	return InProgressQuests;
+}
+
+
+TArray<FQuestData> UQuestSubsystem::GetCompletedQuests()
+{
+	TArray<FQuestData> CompletedQuests;
+	
+	for (auto QuestID : QuestIDsCompleted)
+	{
+		CompletedQuests.Add(GetQuestData(QuestID));
+	}
+	
+	return CompletedQuests;
+}
+
+
+TArray<FTaskData> UQuestSubsystem::GetTasksByQuestID(FName QuestID)
+{
+	TArray<FTaskData> Tasks;
+	
+	for (auto TaskData : TasksDataArray)
+	{
+		if (TaskData.ParentQuestID == QuestID)
+		{
+			Tasks.Add(TaskData);
+		}
+	}
+	
+	return Tasks;
+}
+
+
+void UQuestSubsystem::CompleteQuest(FName QuestID)
+{
+	QuestIDsCompleted.Add(QuestID);
+	QuestIDsInProgress.Remove(QuestID);
+	
+	FQuestData QuestData = GetQuestData(QuestID);
+	
+	if (!QuestData.NextQuest.IsNone())
+	{
+		AddQuest(QuestData.NextQuest);
+	}
+	
+	QuestComplete.Broadcast();
+}
+
+
+UQuestSubsystem* UQuestSubsystem::Get(const UObject* WorldContextObject)
+{
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::Assert);
+	check(World);
+	UQuestSubsystem* QuestSubsystem = World->GetSubsystem<UQuestSubsystem>();
+	check(QuestSubsystem);
+	return QuestSubsystem;
+}
+
+
+void UQuestFlowAsset::FinishFlow(const EFlowFinishPolicy InFinishPolicy, const bool bRemoveInstance)
+{
+	UQuestSubsystem* QuestSubsystem = UQuestSubsystem::Get(this);
+	
+	QuestSubsystem->CompleteQuest(QuestID);
+	
+	GEngine->AddOnScreenDebugMessage(INDEX_NONE, 10, FColor::Green, TEXT("QUEST COMPLETE"));
+	
+	Super::FinishFlow(InFinishPolicy, bRemoveInstance);
 }

@@ -6,6 +6,7 @@
 #include "QuestStructs.generated.h"
 
 
+class UQuestFlowAsset;
 
 USTRUCT(BlueprintType)
 struct FTaskData
@@ -17,6 +18,12 @@ struct FTaskData
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	ETaskType TaskType;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FText Description;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName ParentQuestID;
 	
 	// reach task data
 	
@@ -86,4 +93,44 @@ struct FGetItemPayload
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemID;
+};
+
+
+USTRUCT(BlueprintType)
+struct FQuestData : public FTableRowBase
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName ID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FText Name;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FText Description;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EQuestType Type;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int RecommendedLevel;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int RewardXP;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int RewardGold;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<FName> RewardItems;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FName NextQuest;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool IsHidden;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UQuestFlowAsset* FlowAsset;
 };

@@ -10,7 +10,7 @@ public class MyGame : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "InputCore", "GameplayMessageRuntime", "GameplayTags"
+			"Core", "CoreUObject", "Engine", "InputCore", "GameplayMessageRuntime", "GameplayTags", "Flow"
 		});
 
 		// Uncomment if you are using Slate UI
