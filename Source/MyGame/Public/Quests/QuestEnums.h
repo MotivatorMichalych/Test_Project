@@ -16,3 +16,14 @@ enum class ETaskType : uint8
 	Follow,
 	Talk,
 };
+
+
+UENUM(BlueprintType)
+enum class EQuestType : uint8
+{
+	MainQuest,
+	SideQuest,
+	Contract,
+	CollectibleQuest,
+	OpenWorldQuest,
+};
