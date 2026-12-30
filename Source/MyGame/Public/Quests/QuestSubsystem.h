@@ -79,6 +79,9 @@ public:
 	TArray<FQuestData> GetCompletedQuests();
 	
 	UFUNCTION(BlueprintCallable)
+	TArray<FTaskData> GetAllTasks();
+	
+	UFUNCTION(BlueprintCallable)
 	TArray<FTaskData> GetTasksByQuestID(FName QuestID);
 	
 	UFUNCTION(BlueprintCallable)

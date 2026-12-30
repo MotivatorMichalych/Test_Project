@@ -4,6 +4,7 @@
 #include "Quests/QuestSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 
+
 // #define DEBUG_OUT
 
 
@@ -292,6 +293,12 @@ TArray<FQuestData> UQuestSubsystem::GetCompletedQuests()
 	}
 	
 	return CompletedQuests;
+}
+
+
+TArray<FTaskData> UQuestSubsystem::GetAllTasks()
+{
+	return TasksDataArray;
 }
 
 
