@@ -195,7 +195,6 @@ void UQuestSubsystem::OnInteract(FGameplayTag Channel, const FInteractPayload& P
 				if (CurrentTargetTag == InTargetTag)
 				{
 					CompleteTask(CurrentTaskData.TaskID);
-					return;
 				}
 			}
 		}
@@ -219,7 +218,6 @@ void UQuestSubsystem::OnKill(FGameplayTag Channel, const FKillPayload& Payload)
 				if (CurrentTargetTag == InTargetTag)
 				{
 					CompleteTask(CurrentTaskData.TaskID);
-					return;
 				}
 			}
 		}
@@ -239,7 +237,6 @@ void UQuestSubsystem::OnGetItem(FGameplayTag Channel, const FGetItemPayload& Pay
 		if (TargetID == CurrentTaskData.GetItem_ItemID)
 		{
 			CompleteTask(CurrentTaskData.TaskID);
-			return;
 		}
 	}
 }
